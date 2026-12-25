@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mementra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { serif: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: { champagne: '#E5C185', rosequartz: '#D48C9E' }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg-base:#09090D;--bg-elevated:#121218;--text-primary:#F5F3EE;--text-secondary:rgba(245,243,238,.68);--text-muted:rgba(245,243,238,.44);
+      --glass-bg:rgba(255,255,255,.042);--glass-bg-strong:rgba(18,18,26,.78);--glass-hover:rgba(255,255,255,.08);
+      --border-subtle:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--accent:#E5C185;
+      --btn-primary-bg:#E5C185;--btn-primary-text:#0C0B0E;--shadow-card:0 20px 50px -20px rgba(0,0,0,.75);
+      --aurora-1:rgba(229,193,133,.14);--aurora-2:rgba(212,140,158,.12);--aurora-3:rgba(88,101,168,.16);
+    }
+    [data-theme="light"] {
+      --bg-base:#F9F6F0;--bg-elevated:#FFFFFF;--text-primary:#191716;--text-secondary:rgba(25,23,22,.68);--text-muted:rgba(25,23,22,.45);
+      --glass-bg:rgba(255,255,255,.68);--glass-bg-strong:rgba(249,246,240,.88);--glass-hover:rgba(255,255,255,.92);
+      --border-subtle:rgba(25,23,22,.09);--border-strong:rgba(25,23,22,.18);--accent:#B88A44;
+      --btn-primary-bg:#191716;--btn-primary-text:#F9F6F0;--shadow-card:0 20px 45px -18px rgba(25,23,22,.12);
+      --aurora-1:rgba(229,193,133,.24);--aurora-2:rgba(212,140,158,.16);--aurora-3:rgba(184,138,68,.10);
+    }
+    *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background-color:var(--bg-base);color:var(--text-primary);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden;transition:background-color .45s ease,color .45s ease}
+    .aurora-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+    .aurora-orb{position:absolute;border-radius:9999px;filter:blur(90px);opacity:.9;animation:drift 22s ease-in-out infinite alternate}
+    .aurora-1{width:55vw;height:55vw;max-width:540px;max-height:540px;top:-12%;left:-10%;background:radial-gradient(circle,var(--aurora-1) 0%,transparent 70%)}
+    .aurora-2{width:50vw;height:50vw;max-width:480px;max-height:480px;top:28%;right:-12%;background:radial-gradient(circle,var(--aurora-2) 0%,transparent 70%);animation-delay:-7s}
+    .aurora-3{width:60vw;height:60vw;max-width:600px;max-height:600px;bottom:-15%;left:15%;background:radial-gradient(circle,var(--aurora-3) 0%,transparent 70%);animation-delay:-14s}
+    @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(28px,-22px) scale(1.08)}100%{transform:translate(-20px,24px) scale(.95)}}
+    .glass-card{background:var(--glass-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--border-subtle);box-shadow:var(--shadow-card)}
+    .glass-bar{background:var(--glass-bg-strong);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--border-subtle)}
+    .btn-primary{background:var(--btn-primary-bg);color:var(--btn-primary-text);transition:transform .2s ease,opacity .2s ease}
+    .btn-primary:active{transform:scale(.97)}
+    .btn-glass{background:var(--glass-bg);border:1px solid var(--border-subtle);color:var(--text-primary);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:background .2s ease,transform .2s ease}
+    .btn-glass:active{transform:scale(.96)}
+    .text-accent{color:var(--accent)}.text-secondary{color:var(--text-secondary)}.text-muted{color:var(--text-muted)}
+    .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .eq-bar{width:2.5px;border-radius:99px;background:var(--accent);height:5px}
+    .playing .eq-bar-1{animation:eqPulse .75s ease-in-out infinite}.playing .eq-bar-2{animation:eqPulse .55s ease-in-out .15s infinite}
+    .playing .eq-bar-3{animation:eqPulse .85s ease-in-out .3s infinite}.playing .eq-bar-4{animation:eqPulse .65s ease-in-out .1s infinite}
+    @keyframes eqPulse{0%,100%{height:4px}50%{height:15px}}
+    .deck-stage{position:relative;height:410px;perspective:1200px;touch-action:pan-y;user-select:none}
+    .deck-card{position:absolute;inset:0;margin:auto;width:100%;max-width:310px;height:395px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:0 28px 60px -15px rgba(0,0,0,.65);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .38s ease;cursor:grab;background:#14141A}
+    .deck-card.dragging{transition:none;cursor:grabbing}
+    .deck-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+    .masonry-grid{column-count:2;column-gap:12px}@media(min-width:640px){.masonry-grid{column-count:3;column-gap:16px}}
+    .masonry-item{break-inside:avoid;margin-bottom:12px}@media(min-width:640px){.masonry-item{margin-bottom:16px}}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .75s ease,transform .75s ease}.reveal.visible{opacity:1;transform:translateY(0)}
+    #confettiCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
+    .luxury-input{background:var(--glass-bg);border:1px solid var(--border-subtle);color:var(--text-primary)}
+    .luxury-input:focus{outline:none;border-color:var(--accent)}
+  </style>
+</head>
+<body class="antialiased">
+  <div class="aurora-bg" aria-hidden="true"><div class="aurora-orb aurora-1"></div><div class="aurora-orb aurora-2"></div><div class="aurora-orb aurora-3"></div></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Cinematic Unwrap Curtain -->
+  <div id="unwrapCurtain" class="fixed inset-0 z-[110] flex flex-col items-center justify-center p-6 text-center transition-all duration-700" style="background:radial-gradient(circle at 50% 35%,rgba(229,193,133,.16),var(--bg-base) 72%);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);">
+    <p class="text-[11px] uppercase tracking-[0.28em] text-accent font-semibold mb-4">A Little Love</p>
+    <h2 class="font-serif italic text-5xl sm:text-6xl font-normal tracking-tight mb-3">For <span id="curtainName" class="text-accent"></span></h2>
+    <p class="text-sm text-secondary max-w-xs leading-relaxed mb-10">Best moments, favorite laughs, and a letter written just for your day.</p>
+    <button id="openGiftBtn" class="btn-primary px-8 py-3.5 rounded-full text-sm font-semibold tracking-wide shadow-[0_0_40px_rgba(229,193,133,0.35)] flex items-center gap-2.5">
+      <span>Open Your Gift</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+    </button>
+  </div>
+
+  <!-- Read-Only Navigation -->
+  <header class="fixed top-3 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <nav class="glass-bar mx-auto max-w-4xl rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 pointer-events-auto shadow-lg">
+      <a href="#top" class="flex items-center gap-2 pl-1.5 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-champagne shadow-[0_0_10px_#E5C185]"></span>
+        <span id="navMonogram" class="text-[11px] font-semibold uppercase tracking-[0.2em]"></span>
+      </a>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="navAudioBtn" class="btn-glass h-8 px-2.5 rounded-full flex items-center gap-1.5 text-xs font-medium">
+          <div id="navEq" class="flex items-end gap-[2px] h-3.5"><span class="eq-bar eq-bar-1"></span><span class="eq-bar eq-bar-2"></span><span class="eq-bar eq-bar-3"></span></div>
+          <span class="hidden sm:inline text-[11px]">Voice Of Love</span>
+        </button>
+        <button id="themeToggleBtn" class="btn-glass w-8 h-8 rounded-full flex items-center justify-center" title="Switch Theme"><svg id="iconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="iconMoon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="mx-auto max-w-4xl px-4 sm:px-6 pt-28 pb-20 space-y-20 sm:space-y-24">
+    <section class="text-center flex flex-col items-center reveal visible">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-card mb-6"><span class="w-1.5 h-1.5 rounded-full bg-champagne animate-pulse"></span><span id="heroEyebrow" class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary"></span></div>
+      <h1 class="font-serif text-5xl sm:text-7xl leading-[1.02] tracking-tight font-normal"><span class="block">Happy Birthday,</span><span id="heroName" class="italic text-accent font-normal block mt-1"></span></h1>
+      <p id="heroSubtitle" class="mt-5 text-sm sm:text-base text-secondary max-w-md leading-relaxed"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-7">
+        <span id="metricMemories" class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"></span>
+        <span id="metricChapters" class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary"></span>
+        <span class="glass-card px-3.5 py-1.5 rounded-full text-xs font-medium text-secondary">1 Letter</span>
+      </div>
+      <div class="flex items-center justify-center gap-3 mt-8 w-full max-w-xs sm:max-w-sm">
+        <a href="#vaultSection" class="btn-primary flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold text-center">Explore Memories</a>
+        <button id="celebrateBtn" class="btn-glass flex-1 py-3 px-5 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"><span>Celebrate</span><span class="text-accent">✦</span></button>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="flex items-end justify-between mb-6 px-1">
+        <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">Best Moments</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">Highlighted Memories</h2></div>
+        <span id="deckCounter" class="text-xs font-medium tracking-widest text-muted tabular-nums"></span>
+      </div>
+      <div id="deckStage" class="deck-stage flex items-center justify-center"></div>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button id="deckPrevBtn" class="btn-glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Previous"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></button>
+        <button id="deckShuffleBtn" class="btn-glass px-4 h-11 rounded-full text-xs font-medium flex items-center gap-2"><span>Shuffle</span></button>
+        <button id="deckNextBtn" class="btn-glass w-11 h-11 rounded-full flex items-center justify-center" aria-label="Next"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="mb-6 px-1"><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">The Little Things</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">Notes & Atmosphere</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-7 md:col-span-7 flex flex-col justify-between">
+          <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-3">A Note For You</p><blockquote id="bentoLetterQuote" class="font-serif italic text-2xl sm:text-[28px] leading-snug font-normal"></blockquote></div>
+          <div class="mt-7 flex items-center justify-between"><span class="text-xs text-muted"></span><button id="openLetterBtn" class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold">Read Full Letter</button></div>
+        </div>
+        <div class="md:col-span-5 flex flex-col gap-4">
+          <div class="glass-card rounded-3xl p-5 flex items-center justify-between gap-4">
+            <div class="min-w-0"><p class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold mb-1">Voice Of Love</p><p id="bentoTrackTitle" class="text-sm font-semibold truncate"></p><p id="bentoTrackSub" class="text-xs text-muted mt-0.5">Tap to play the voice</p></div>
+            <button id="bentoAudioBtn" class="btn-glass w-12 h-12 rounded-full shrink-0 flex items-center justify-center"><div id="bentoEq" class="flex items-end gap-[2.5px] h-4"><span class="eq-bar eq-bar-1"></span><span class="eq-bar eq-bar-2"></span><span class="eq-bar eq-bar-3"></span><span class="eq-bar eq-bar-4"></span></div></button>
+          </div>
+          <div id="jokeCard" class="glass-card rounded-3xl p-5 flex-1 flex flex-col justify-between cursor-pointer select-none">
+            <div class="flex items-center justify-between mb-3"><p class="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold">Old Conversations</p><span class="text-[10px] text-muted">Tap to cycle</span></div>
+            <p id="jokeText" class="text-sm leading-relaxed text-secondary min-h-[44px]"></p>
+            <div id="jokeDots" class="flex items-center gap-1.5 mt-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="secretMuseumSection" class="reveal"></section>
+
+    <section id="vaultSection" class="reveal scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 px-1">
+        <div><p class="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1">Memory Archive</p><h2 class="font-serif text-3xl sm:text-4xl font-normal">The Vault</h2></div>
+        <div class="flex items-center gap-2">
+          <input id="vaultSearchInput" type="text" placeholder="Search captions..." class="luxury-input flex-1 sm:w-48 px-3.5 py-2 rounded-full text-xs" />
+          <button id="layoutToggleBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center shrink-0" title="Toggle Grid"><svg id="iconMasonry" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1.5"/></svg><svg id="iconGrid" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+          <button id="randomMemoryBtn" class="btn-glass h-9 px-3 rounded-full text-xs font-medium shrink-0">🎲</button>
+        </div>
+      </div>
+      <div class="sticky top-16 z-30 py-2.5 -mx-4 px-4 sm:mx-0 sm:px-0"><div id="chapterPills" class="glass-bar rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div></div>
+      <div id="vaultGrid" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+      <div id="vaultEmpty" class="hidden glass-card rounded-3xl p-10 text-center mt-4"><p class="font-serif italic text-2xl">No memories found</p></div>
+      <div id="loadMoreWrap" class="hidden mt-8 text-center"><button id="loadMoreBtn" class="btn-glass px-7 py-3 rounded-full text-xs font-semibold">Load More Memories</button></div>
+    </section>
+
+    <footer class="pt-10 border-t border-[var(--border-subtle)] text-center text-xs text-muted"><span class="font-serif italic text-sm">Made By Ankon — Birthday Edition</span></footer>
+  </main>
+
+  <!-- Letter Modal -->
+  <div id="letterModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4" style="background:rgba(7,7,10,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);">
+    <div class="glass-card rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-7 sm:p-9 relative">
+      <button id="closeLetterBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs absolute top-5 right-5">✕</button>
+      <p class="text-[10px] uppercase tracking-[0.24em] text-accent font-semibold mb-3">Your Birthday Letter</p>
+      <h3 id="modalLetterTitle" class="font-serif italic text-3xl sm:text-4xl font-normal mb-6"></h3>
+      <div id="modalLetterBody" class="text-sm sm:text-[15px] leading-relaxed text-secondary whitespace-pre-line"></div>
+      <div class="mt-8 pt-5 border-t border-[var(--border-subtle)] flex items-center justify-between"><span class="font-serif italic text-lg text-accent">With all my love</span><button id="letterCelebrateBtn" class="btn-primary px-5 py-2.5 rounded-full text-xs font-semibold">Celebrate ✦</button></div>
+    </div>
+  </div>
+
+  <!-- Read-Only Lightbox -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[105] flex flex-col justify-between p-4 sm:p-6" style="background:rgba(6,6,9,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);">
+    <div class="flex items-center justify-between max-w-4xl w-full mx-auto"><span id="lbCounter" class="text-xs font-medium tracking-widest text-white/70 tabular-nums"></span><button id="lbCloseBtn" class="btn-glass w-9 h-9 rounded-full flex items-center justify-center text-xs text-white">✕</button></div>
+    <div id="lbStage" class="relative flex-1 flex items-center justify-center my-3 min-h-0 max-w-4xl w-full mx-auto">
+      <button id="lbPrevBtn" class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute left-0 sm:left-2 z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></button>
+      <img id="lbImage" src="" alt="" class="max-h-[70vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" />
+      <button id="lbNextBtn" class="btn-glass w-10 h-10 rounded-full flex items-center justify-center text-white absolute right-0 sm:right-2 z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+    </div>
+    <div class="max-w-xl w-full mx-auto text-center text-white">
+      <p id="lbCaption" class="font-serif italic text-xl sm:text-2xl leading-snug"></p>
+      <p class="text-[11px] uppercase tracking-[0.2em] text-champagne mt-1.5"><span id="lbChapter"></span> · <span id="lbDate"></span></p>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const SECRET_CSS = "\n.sm-track{position:relative;height:64px;border-radius:9999px;overflow:hidden;background:var(--glass-bg);border:1px solid var(--border-strong);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow-card);touch-action:pan-y;user-select:none;-webkit-user-select:none}\n.sm-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(229,193,133,.16),rgba(229,193,133,.5));pointer-events:none;transition:width .35s cubic-bezier(.22,1,.36,1)}\n.sm-track.sm-dragging .sm-fill{transition:none}\n.sm-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:52px;pointer-events:none;text-align:center;gap:1px}\n.sm-title{font-family:\"Cormorant Garamond\",Georgia,serif;font-size:23px;font-style:italic;line-height:1.1;color:var(--text-primary)}\n.sm-hint{font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;background:linear-gradient(90deg,var(--text-muted) 0%,var(--accent) 50%,var(--text-muted) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:smShimmer 2.6s linear infinite}\n@keyframes smShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}\n.sm-knob{position:absolute;top:6px;left:6px;width:50px;height:50px;border-radius:9999px;background:var(--btn-primary-bg);color:var(--btn-primary-text);display:flex;align-items:center;justify-content:center;cursor:grab;border:0;padding:0;box-shadow:0 0 28px rgba(229,193,133,.38);touch-action:none;transition:transform .35s cubic-bezier(.22,1,.36,1)}\n.sm-knob.dragging{cursor:grabbing;transition:none}\n.sm-knob:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n.sm-nudge .sm-knob{animation:smNudge 1.1s ease}\n@keyframes smNudge{0%,100%{transform:translateX(0)}40%{transform:translateX(34px)}}\n.sm-done .sm-knob{box-shadow:0 0 44px rgba(229,193,133,.8)}\n";
+    const SECRET_HTML = "\n<div class=\"mb-5 px-1 text-center\">\n  <p class=\"text-[10px] uppercase tracking-[0.22em] text-accent font-semibold mb-1\">A Hidden Gallery</p>\n  <h2 class=\"font-serif text-3xl sm:text-4xl font-normal\">Step Inside Our Museum</h2>\n</div>\n<div id=\"smTrack\" class=\"sm-track max-w-md mx-auto\">\n  <div id=\"smFill\" class=\"sm-fill\"></div>\n  <div class=\"sm-label\">\n    <span class=\"sm-title\">Our Secret Museum</span>\n    <span id=\"smHint\" class=\"sm-hint\">Slide to enter</span>\n  </div>\n  <button id=\"smKnob\" type=\"button\" class=\"sm-knob\" aria-label=\"Slide to enter Our Secret Museum\">\n    <svg width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13 6l6 6-6 6M5 6l6 6-6 6\"/></svg>\n  </button>\n</div>\n";
+    function initSecretMuseumSlider(getHref) {
+        var track = document.getElementById("smTrack");
+        var knob = document.getElementById("smKnob");
+        var fill = document.getElementById("smFill");
+        var hint = document.getElementById("smHint");
+        if (!track || !knob || !fill || !hint) return;
+        var pos = 0, startX = 0, startPos = 0, dragging = false, moved = false, done = false, pid = null, veil = null;
+        function maxPos() { return Math.max(1, track.clientWidth - knob.offsetWidth - 12); }
+        function setPos(p) {
+          pos = Math.max(0, Math.min(maxPos(), p));
+          knob.style.transform = "translateX(" + pos + "px)";
+          fill.style.width = pos > 0 ? (pos + knob.offsetWidth + 12) + "px" : "0px";
+          hint.style.opacity = String(Math.max(0, 1 - pos / (maxPos() * 0.45)));
+        }
+        function nudge() {
+          track.classList.remove("sm-nudge");
+          void track.offsetWidth;
+          track.classList.add("sm-nudge");
+        }
+        function reset() {
+          done = false; dragging = false;
+          track.classList.remove("sm-done", "sm-dragging");
+          knob.classList.remove("dragging");
+          hint.textContent = "Slide to enter";
+          if (veil) { veil.remove(); veil = null; }
+          setPos(0);
+        }
+        function complete() {
+          if (done) return;
+          done = true;
+          track.classList.add("sm-done");
+          setPos(maxPos());
+          hint.textContent = "Opening the museum...";
+          hint.style.opacity = "1";
+          veil = document.createElement("div");
+          veil.style.cssText = "position:fixed;inset:0;z-index:300;background:var(--bg-base);opacity:0;transition:opacity .6s ease;";
+          document.body.appendChild(veil);
+          requestAnimationFrame(function () { if (veil) veil.style.opacity = "1"; });
+          setTimeout(function () { window.location.href = getHref(); }, 650);
+        }
+        knob.addEventListener("pointerdown", function (e) {
+          if (done) return;
+          dragging = true; moved = false; pid = e.pointerId; startX = e.clientX; startPos = pos;
+          try { knob.setPointerCapture(pid); } catch (_) {}
+          knob.classList.add("dragging");
+          track.classList.add("sm-dragging");
+        });
+        knob.addEventListener("pointermove", function (e) {
+          if (!dragging || e.pointerId !== pid) return;
+          var dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) moved = true;
+          setPos(startPos + dx);
+        });
+        function release(e) {
+          if (!dragging || (e && e.pointerId !== pid)) return;
+          dragging = false;
+          knob.classList.remove("dragging");
+          track.classList.remove("sm-dragging");
+          if (pos >= maxPos() * 0.86) complete();
+          else { setPos(0); if (!moved) nudge(); }
+        }
+        knob.addEventListener("pointerup", release);
+        knob.addEventListener("pointercancel", release);
+        knob.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); complete(); }
+        });
+        setInterval(function () { if (!dragging && !done && pos === 0) nudge(); }, 6000);
+        window.addEventListener("pageshow", function (e) { if (e.persisted) reset(); });
+        window.addEventListener("resize", function () { if (!done) setPos(pos); });
+        setPos(0);
+      }
+    function mountSecretMuseum(getHref) {
+        var sec = document.getElementById("secretMuseumSection");
+        if (!sec) return;
+        if (!document.getElementById("smStyle")) {
+          var st = document.createElement("style");
+          st.id = "smStyle";
+          st.textContent = SECRET_CSS;
+          document.head.appendChild(st);
+        }
+        sec.innerHTML = SECRET_HTML;
+        initSecretMuseumSlider(getHref);
+      }
+    const DATA = window.GIFT_DATA || { settings: {}, photos: [], soundtrack: null };
+    const CHUNK = 24;
+    const S = { theme: 'dark', activeChapter: 'All', search: '', layout: 'masonry', visible: CHUNK, deckIdx: 0, jokeIdx: 0, lbList: [], lbIdx: 0, isPlaying: false, audioEl: null };
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function applyTheme(t) {
+      S.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      const sun = document.getElementById('iconSun'), moon = document.getElementById('iconMoon');
+      if (sun && moon) { sun.classList.toggle('hidden', t === 'light'); moon.classList.toggle('hidden', t === 'dark'); }
+    }
+
+    function renderProfile() {
+      const s = DATA.settings || {};
+      document.getElementById('navMonogram').textContent = 'FOR ' + (s.name || 'YOU').toUpperCase();
+      document.getElementById('curtainName').textContent = s.name || 'You';
+      document.getElementById('heroEyebrow').textContent = s.eyebrow || 'BIRTHDAY EDITION';
+      document.getElementById('heroName').textContent = s.name || 'You';
+      document.getElementById('heroSubtitle').textContent = s.subtitle || '';
+      document.getElementById('metricMemories').textContent = DATA.photos.length + ' Memories';
+      document.getElementById('metricChapters').textContent = (s.chapters || []).length + ' Albums';
+      document.getElementById('bentoLetterQuote').textContent = s.letterQuote || '';
+      document.getElementById('modalLetterTitle').textContent = s.letterTitle || '';
+      document.getElementById('modalLetterBody').textContent = s.letterBody || '';
+      document.getElementById('bentoTrackTitle').textContent = s.trackTitle || 'Ambient Soundtrack';
+      renderJoke();
+    }
+
+    function renderJoke() {
+      const jokes = (DATA.settings && DATA.settings.jokes && DATA.settings.jokes.length) ? DATA.settings.jokes : ['Every moment with you is a favorite memory.'];
+      S.jokeIdx = S.jokeIdx % jokes.length;
+      document.getElementById('jokeText').textContent = jokes[S.jokeIdx];
+      document.getElementById('jokeDots').innerHTML = jokes.map((_, i) => '<span class="h-1 rounded-full transition-all duration-300 ' + (i === S.jokeIdx ? 'w-5 bg-champagne' : 'w-1.5 bg-white/20') + '"></span>').join('');
+    }
+
+    function getDeck() {
+      const st = DATA.photos.filter(p => p.starred);
+      return (st.length ? st : DATA.photos).slice(0, 15);
+    }
+
+    function renderDeck() {
+      const stage = document.getElementById('deckStage'), deck = getDeck();
+      stage.innerHTML = '';
+      if (!deck.length) { document.getElementById('deckCounter').textContent = '00 / 00'; return; }
+      S.deckIdx = ((S.deckIdx % deck.length) + deck.length) % deck.length;
+      document.getElementById('deckCounter').textContent = String(S.deckIdx + 1).padStart(2, '0') + ' / ' + String(deck.length).padStart(2, '0');
+      const depth = Math.min(3, deck.length);
+      for (let off = depth - 1; off >= 0; off--) {
+        const idx = (S.deckIdx + off) % deck.length, p = deck[idx];
+        const card = document.createElement('div');
+        card.className = 'deck-card';
+        const rot = off === 0 ? 0 : (off === 1 ? 3.2 : -3.2);
+        card.style.transform = 'translateY(' + (off * 14) + 'px) scale(' + (1 - off * 0.055) + ') rotate(' + rot + 'deg)';
+        card.style.zIndex = 20 - off;
+        card.style.opacity = off === 2 ? '0.65' : '1';
+        card.innerHTML = '<img src="' + p.full + '" alt="' + esc(p.caption) + '" /><div class="absolute inset-x-0 bottom-0 p-5 pt-16 text-white" style="background:linear-gradient(to top,rgba(9,9,13,.88) 0%,rgba(9,9,13,.45) 55%,transparent 100%);"><p class="font-serif italic text-xl leading-snug">' + esc(p.caption) + '</p><p class="text-[11px] uppercase tracking-[0.16em] text-champagne mt-1.5">' + esc(p.date || p.chapter) + '</p></div>';
+        if (off === 0) attachSwipe(card, p.id);
+        stage.appendChild(card);
+      }
+    }
+
+    function attachSwipe(el, id) {
+      let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
+      el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; el.classList.add('dragging'); });
+      el.addEventListener('pointermove', (e) => { if (!drag) return; dx = e.clientX - sx; const dy = e.clientY - sy; if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true; el.style.transform = 'translateX(' + dx + 'px) translateY(' + (dy * 0.14) + 'px) rotate(' + (dx * 0.05) + 'deg)'; });
+      const end = () => {
+        if (!drag) return; drag = false; el.classList.remove('dragging');
+        if (!moved) { openLightbox(getDeck(), id); return; }
+        if (dx < -70) { el.style.transform = 'translateX(-380px) rotate(-18deg)'; el.style.opacity = '0'; setTimeout(() => { S.deckIdx++; renderDeck(); }, 220); }
+        else if (dx > 70) { el.style.transform = 'translateX(380px) rotate(18deg)'; el.style.opacity = '0'; setTimeout(() => { S.deckIdx--; renderDeck(); }, 220); }
+        else el.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+      };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    }
+
+    function getFiltered() {
+      let list = DATA.photos;
+      if (S.activeChapter === 'Highlights') list = list.filter(p => p.starred);
+      else if (S.activeChapter !== 'All') list = list.filter(p => p.chapter === S.activeChapter);
+      if (S.search) { const q = S.search.toLowerCase(); list = list.filter(p => (p.caption || '').toLowerCase().includes(q) || (p.date || '').toLowerCase().includes(q)); }
+      return list;
+    }
+
+    function renderChapters() {
+      const bar = document.getElementById('chapterPills');
+      const tabs = ['All', 'Highlights', ...(DATA.settings.chapters || [])];
+      bar.innerHTML = '';
+      tabs.forEach(t => {
+        const cnt = t === 'All' ? DATA.photos.length : (t === 'Highlights' ? DATA.photos.filter(p => p.starred).length : DATA.photos.filter(p => p.chapter === t).length);
+        const btn = document.createElement('button');
+        btn.className = 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 ' + (S.activeChapter === t ? 'btn-primary' : 'text-secondary');
+        btn.innerHTML = '<span>' + esc(t) + '</span><span class="text-[10px] opacity-70 tabular-nums">' + cnt + '</span>';
+        btn.addEventListener('click', () => { S.activeChapter = t; S.visible = CHUNK; renderChapters(); renderVault(); });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderVault() {
+      const grid = document.getElementById('vaultGrid'), empty = document.getElementById('vaultEmpty'), loadWrap = document.getElementById('loadMoreWrap');
+      const list = getFiltered();
+      grid.innerHTML = '';
+      grid.className = S.layout === 'masonry' ? 'mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4' : 'mt-4 grid grid-cols-3 gap-2 sm:gap-3';
+      if (!list.length) { empty.classList.remove('hidden'); loadWrap.classList.add('hidden'); return; }
+      empty.classList.add('hidden');
+      const frag = document.createDocumentFragment();
+      list.slice(0, S.visible).forEach(p => {
+        const b = document.createElement('button');
+        b.className = S.layout === 'masonry' ? 'aspect-[4/5] w-full block relative rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left' : 'aspect-square w-full relative rounded-xl sm:rounded-2xl overflow-hidden group border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left';
+        b.innerHTML = '<img src="' + p.thumb + '" alt="' + esc(p.caption) + '" loading="lazy" decoding="async" class="w-full  h-full object-cover transition duration-500 group-hover:scale-105" />' + (p.starred ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 backdrop-blur-md text-champagne text-[11px] flex items-center justify-center border border-white/15">★</span>' : '');
+        b.addEventListener('click', () => openLightbox(list, p.id));
+        frag.appendChild(b);
+      });
+      grid.appendChild(frag);
+      const rem = list.length - Math.min(list.length, S.visible);
+      loadWrap.classList.toggle('hidden', rem <= 0);
+      if (rem > 0) document.getElementById('loadMoreBtn').textContent = 'Load More Memories (' + rem + ' left)';
+    }
+
+    function openLightbox(list, id) {
+      S.lbList = list; S.lbIdx = Math.max(0, list.findIndex(p => p.id === id));
+      renderLightbox(); document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function renderLightbox() {
+      const p = S.lbList[S.lbIdx]; if (!p) return;
+      document.getElementById('lbCounter').textContent = String(S.lbIdx + 1).padStart(2, '0') + ' / ' + String(S.lbList.length).padStart(2, '0');
+      document.getElementById('lbImage').src = p.full;
+      document.getElementById('lbCaption').textContent = p.caption;
+      document.getElementById('lbChapter').textContent = p.chapter;
+      document.getElementById('lbDate').textContent = p.date || '';
+    }
+
+    const cCan = document.getElementById('confettiCanvas'), cCtx = cCan.getContext('2d');
+    let parts = [], cAnim = null;
+    const resizeC = () => { cCan.width = window.innerWidth; cCan.height = window.innerHeight; };
+    window.addEventListener('resize', resizeC); resizeC();
+    function launchConfetti() {
+      const cols = ['#E5C185', '#F5E6C8', '#D48C9E', '#FFFFFF', '#B88A44'];
+      for (let i = 0; i < 85; i++) parts.push({ x: window.innerWidth * (0.25 + Math.random() * 0.5), y: window.innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 5, s: Math.random() * 6 + 3.5, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 360, vr: (Math.random() - 0.5) * 10, l: 1 });
+      if (!cAnim) tickC();
+    }
+    function tickC() {
+      cCtx.clearRect(0, 0, cCan.width, cCan.height);
+      parts = parts.filter(p => p.l > 0 && p.y < cCan.height + 20);
+      parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.vx *= 0.99; p.r += p.vr; p.l -= 0.009; cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.r * Math.PI / 180); cCtx.globalAlpha = Math.max(0, p.l); cCtx.fillStyle = p.c; cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.55); cCtx.restore(); });
+      cAnim = parts.length ? requestAnimationFrame(tickC) : null;
+    }
+
+    let aCtx = null, aTimer = null;
+    const CHORDS = [[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+    function startSynth() {
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === 'suspended') aCtx.resume();
+      let ci = 0;
+      (function play() {
+        if (!S.isPlaying) return;
+        const now = aCtx.currentTime;
+        CHORDS[ci].forEach((f, i) => { const o = aCtx.createOscillator(), g = aCtx.createGain(); o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.14); g.gain.setValueAtTime(0.0001, now + i * 0.14); g.gain.exponentialRampToValueAtTime(0.032, now + i * 0.14 + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 3.4); o.connect(g); g.connect(aCtx.destination); o.start(now + i * 0.14); o.stop(now + i * 0.14 + 3.5); });
+        ci = (ci + 1) % CHORDS.length; aTimer = setTimeout(play, 3200);
+      })();
+    }
+    function toggleAudio() {
+      const nE = document.getElementById('navEq'), bE = document.getElementById('bentoEq'), sub = document.getElementById('bentoTrackSub');
+      if (S.isPlaying) { S.isPlaying = false; clearTimeout(aTimer); if (S.audioEl) S.audioEl.pause(); nE.classList.remove('playing'); bE.classList.remove('playing'); sub.textContent = 'Paused'; return; }
+      S.isPlaying = true; nE.classList.add('playing'); bE.classList.add('playing'); sub.textContent = 'Now playing';
+      if (DATA.soundtrack) { if (!S.audioEl) { S.audioEl = new Audio(DATA.soundtrack); S.audioEl.loop = true; } S.audioEl.play().catch(startSynth); } else startSynth();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (DATA.hasMuseum) { mountSecretMuseum(function () { return 'our_memory_museum.html'; }); } else { var smSec = document.getElementById('secretMuseumSection'); if (smSec) smSec.remove(); }
+      applyTheme(S.theme); renderProfile(); renderDeck(); renderChapters(); renderVault();
+      const tBtn = document.getElementById('themeToggleBtn');
+      if (tBtn) tBtn.addEventListener('click', () => applyTheme(S.theme === 'dark' ? 'light' : 'dark'));
+      document.getElementById('openGiftBtn').addEventListener('click', () => { const c = document.getElementById('unwrapCurtain'); c.classList.add('opacity-0', 'pointer-events-none'); launchConfetti(); if (!S.isPlaying) toggleAudio(); setTimeout(() => c.classList.add('hidden'), 700); });
+      document.getElementById('navAudioBtn').addEventListener('click', toggleAudio);
+      document.getElementById('bentoAudioBtn').addEventListener('click', toggleAudio);
+      document.getElementById('celebrateBtn').addEventListener('click', launchConfetti);
+      document.getElementById('letterCelebrateBtn').addEventListener('click', launchConfetti);
+      document.getElementById('deckPrevBtn').addEventListener('click', () => { S.deckIdx--; renderDeck(); });
+      document.getElementById('deckNextBtn').addEventListener('click', () => { S.deckIdx++; renderDeck(); });
+      document.getElementById('deckShuffleBtn').addEventListener('click', () => { const d = getDeck(); if (d.length > 1) { S.deckIdx = Math.floor(Math.random() * d.length); renderDeck(); } });
+      document.getElementById('jokeCard').addEventListener('click', () => { S.jokeIdx++; renderJoke(); });
+      document.getElementById('openLetterBtn').addEventListener('click', () => document.getElementById('letterModal').classList.remove('hidden'));
+      document.getElementById('closeLetterBtn').addEventListener('click', () => document.getElementById('letterModal').classList.add('hidden'));
+      document.getElementById('vaultSearchInput').addEventListener('input', (e) => { S.search = e.target.value.trim(); S.visible = CHUNK; renderVault(); });
+      document.getElementById('layoutToggleBtn').addEventListener('click', () => { S.layout = S.layout === 'masonry' ? 'square' : 'masonry'; document.getElementById('iconMasonry').classList.toggle('hidden', S.layout === 'square'); document.getElementById('iconGrid').classList.toggle('hidden', S.layout === 'masonry'); renderVault(); });
+      document.getElementById('randomMemoryBtn').addEventListener('click', () => { if (DATA.photos.length) openLightbox(DATA.photos, DATA.photos[Math.floor(Math.random() * DATA.photos.length)].id); });
+      document.getElementById('loadMoreBtn').addEventListener('click', () => { S.visible += CHUNK; renderVault(); });
+      document.getElementById('lbCloseBtn').addEventListener('click', () => document.getElementById('lightboxModal').classList.add('hidden'));
+      const prev = () => { if (!S.lbList.length) return; S.lbIdx = (S.lbIdx - 1 + S.lbList.length) % S.lbList.length; renderLightbox(); };
+      const next = () => { if (!S.lbList.length) return; S.lbIdx = (S.lbIdx + 1) % S.lbList.length; renderLightbox(); };
+      document.getElementById('lbPrevBtn').addEventListener('click', prev);
+      document.getElementById('lbNextBtn').addEventListener('click', next);
+      let tx = 0; const stg = document.getElementById('lbStage');
+      stg.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].clientX; }, { passive: true });
+      stg.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - tx; if (d < -50) next(); else if (d > 50) prev(); }, { passive: true });
+      window.addEventListener('keydown', (e) => { if (document.getElementById('lightboxModal').classList.contains('hidden')) return; if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowRight') next(); if (e.key === 'Escape') document.getElementById('lightboxModal').classList.add('hidden'); });
+      const io = new IntersectionObserver((es) => es.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    });
+  </script>
+</body>
+</html>
